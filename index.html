@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTrack - Dashboard Keuangan</title>
+    <!-- Menggunakan Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* =========================================
+           CSS STYLESHEET
+           (Digabung di sini agar menjadi 1 file utuh)
+           ========================================= */
+        
+        :root {
+            --primary: #2563eb; /* Blue */
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981; /* Green for success/money */
+            --danger: #ef4444; /* Red for expense */
+            --bg-color: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius: 16px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 10;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .nav-item {
+            padding: 14px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover {
+            background-color: #f1f5f9;
+            color: var(--primary);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        /* --- Main Content Area --- */
+        .main-content {
+            flex: 1;
+            margin-left: 260px; /* Offset for sidebar */
+            padding: 32px 40px;
+            max-width: 1200px;
+        }
+
+        /* Tab Management */
+        .tab-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        /* --- Cards & Grid Layouts --- */
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background-color: var(--surface);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        /* Dashboard Specific Cards */
+        .balance-card {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+        }
+
+        .balance-card .label {
+            color: rgba(255,255,255,0.8);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .balance-card .amount {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .cashflow-row {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 16px;
+        }
+
+        .cashflow-item p { font-size: 13px; opacity: 0.9; }
+        .cashflow-item h4 { font-size: 16px; margin-top: 4px; }
+
+        /* --- Kantong (Digital Bank Concept) --- */
+        .pocket-item {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .pocket-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background-color: #e0e7ff;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .pocket-details { flex: 1; }
+        .pocket-details h4 { font-size: 16px; margin-bottom: 4px; }
+        .pocket-details p { color: var(--text-muted); font-size: 13px; margin-bottom: 8px;}
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary);
+            border-radius: 4px;
+        }
+
+        .pocket-amount { font-weight: 700; text-align: right; }
+
+        /* --- Transaksi (Expense Tracker Concept) --- */
+        .transaction-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: transform 0.2s;
+        }
+
+        .transaction-item:hover { transform: scale(1.01); }
+
+        .tx-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .tx-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .tx-icon.food { background-color: #f59e0b; }
+        .tx-icon.transport { background-color: #3b82f6; }
+        .tx-icon.income { background-color: var(--secondary); }
+
+        .tx-title { font-weight: 600; margin-bottom: 2px; }
+        .tx-date { font-size: 12px; color: var(--text-muted); }
+
+        .tx-amount.expense { color: var(--text-main); font-weight: 700; }
+        .tx-amount.income { color: var(--secondary); font-weight: 700; }
+
+        /* --- Investasi (Investment Concept) --- */
+        .investment-card {
+            background-color: var(--surface);
+            border-radius: var(--radius);
+            padding: 24px;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .inv-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px;
+        }
+
+        .inv-type {
+            font-size: 12px;
+            padding: 4px 10px;
+            background-color: #dcfce7;
+            color: #166534;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .inv-profit {
+            color: var(--secondary);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 8px;
+        }
+
+        /* Responsiveness */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: fixed;
+                bottom: 0;
+                top: auto;
+                flex-direction: row;
+                padding: 10px;
+                border-top: 1px solid var(--border);
+                border-right: none;
+                z-index: 100;
+                justify-content: space-around;
+            }
+            .brand { display: none; }
+            .nav-menu {
+                flex-direction: row;
+                width: 100%;
+                justify-content: space-around;
+                gap: 0;
+            }
+            .nav-item {
+                flex-direction: column;
+                padding: 8px;
+                font-size: 12px;
+                gap: 4px;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 20px 20px 80px 20px; /* space for bottom nav */
+            }
+            .grid-cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+        <div class="brand">
+            <i class="fa-solid fa-wallet"></i> FinTrack
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active" onclick="switchTab('dashboard', this)">
+                <i class="fa-solid fa-chart-pie"></i> <span>Ringkasan</span>
+            </li>
+            <li class="nav-item" onclick="switchTab('kantong', this)">
+                <i class="fa-solid fa-layer-group"></i> <span>Kantong</span>
+            </li>
+            <li class="nav-item" onclick="switchTab('transaksi', this)">
+                <i class="fa-solid fa-receipt"></i> <span>Catatan</span>
+            </li>
+            <li class="nav-item" onclick="switchTab('investasi', this)">
+                <i class="fa-solid fa-seedling"></i> <span>Investasi</span>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        
+        <!-- TAB 1: DASHBOARD (Ringkasan Keseluruhan) -->
+        <section id="dashboard" class="tab-section active">
+            <div class="page-header">
+                <h1 class="page-title">Halo, Pengguna! 👋</h1>
+                <p class="page-subtitle">Berikut adalah ringkasan keuanganmu bulan ini.</p>
+            </div>
+
+            <div class="grid-cards">
+                <!-- Saldo Utama -->
+                <div class="card balance-card">
+                    <p class="label">Total Saldo Aktif</p>
+                    <h2 class="amount">Rp 12.500.000</h2>
+                    <div class="cashflow-row">
+                        <div class="cashflow-item">
+                            <p><i class="fa-solid fa-arrow-down" style="color: #6ee7b7"></i> Pemasukan</p>
+                            <h4>Rp 15.000.000</h4>
+                        </div>
+                        <div class="cashflow-item" style="text-align: right;">
+                            <p><i class="fa-solid fa-arrow-up" style="color: #fca5a5"></i> Pengeluaran</p>
+                            <h4>Rp 2.500.000</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mini Chart Placeholder -->
+                <div class="card">
+                    <h3 style="margin-bottom: 16px; font-size: 16px;">Pengeluaran Terbesar Bulan Ini</h3>
+                    <div class="transaction-list">
+                        <div class="transaction-item" style="padding: 10px; border: none; border-bottom: 1px solid var(--border);">
+                            <div class="tx-info">
+                                <div class="tx-icon food"><i class="fa-solid fa-utensils"></i></div>
+                                <div>
+                                    <div class="tx-title">Makanan & Minuman</div>
+                                    <div class="tx-date">45% dari total pengeluaran</div>
+                                </div>
+                            </div>
+                            <div class="tx-amount expense">-Rp 1.125.000</div>
+                        </div>
+                        <div class="transaction-item" style="padding: 10px; border: none;">
+                            <div class="tx-info">
+                                <div class="tx-icon transport"><i class="fa-solid fa-car"></i></div>
+                                <div>
+                                    <div class="tx-title">Transportasi (Bensin)</div>
+                                    <div class="tx-date">20% dari total pengeluaran</div>
+                                </div>
+                            </div>
+                            <div class="tx-amount expense">-Rp 500.000</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: KANTONG (Konsep Bank Digital: Jago/Jenius/Seabank) -->
+        <section id="kantong" class="tab-section">
+            <div class="page-header">
+                <h1 class="page-title">Kantong Dana 🏦</h1>
+                <p class="page-subtitle">Pisahkan uangmu agar tidak tercampur dan terpakai untuk hal lain.</p>
+            </div>
+
+            <div class="card" style="margin-bottom: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3>Daftar Kantong Aktif</h3>
+                    <button style="padding: 8px 16px; background-color: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer;">
+                        <i class="fa-solid fa-plus"></i> Buat Kantong Baru
+                    </button>
+                </div>
+
+                <!-- Kantong 1 -->
+                <div class="pocket-item">
+                    <div class="pocket-icon"><i class="fa-solid fa-house"></i></div>
+                    <div class="pocket-details">
+                        <h4>Kebutuhan Pokok & Tagihan</h4>
+                        <p>Terkumpul: Rp 3.000.000 / Target: Rp 5.000.000</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 60%;"></div>
+                        </div>
+                    </div>
+                    <div class="pocket-amount">
+                        Rp 3.000.000
+                    </div>
+                </div>
+
+                <!-- Kantong 2 -->
+                <div class="pocket-item">
+                    <div class="pocket-icon" style="background-color: #fce7f3; color: #db2777;"><i class="fa-solid fa-umbrella"></i></div>
+                    <div class="pocket-details">
+                        <h4>Dana Darurat (Dilindungi) <i class="fa-solid fa-lock" style="font-size: 12px; color: #9ca3af;"></i></h4>
+                        <p>Terkumpul: Rp 8.000.000 / Target: Rp 20.000.000</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 40%; background-color: #db2777;"></div>
+                        </div>
+                    </div>
+                    <div class="pocket-amount">
+                        Rp 8.000.000
+                    </div>
+                </div>
+
+                <!-- Kantong 3 -->
+                <div class="pocket-item">
+                    <div class="pocket-icon" style="background-color: #fef3c7; color: #d97706;"><i class="fa-solid fa-mug-hot"></i></div>
+                    <div class="pocket-details">
+                        <h4>Kantong Nongkrong & Hobi</h4>
+                        <p>Sisa dana bulan ini</p>
+                    </div>
+                    <div class="pocket-amount">
+                        Rp 1.500.000
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: PENCATAT KEUANGAN (Konsep Wallet/Money Lover) -->
+        <section id="transaksi" class="tab-section">
+            <div class="page-header">
+                <h1 class="page-title">Catatan Pengeluaran 📝</h1>
+                <p class="page-subtitle">Lacak ke mana saja uangmu pergi bulan ini.</p>
+            </div>
+
+            <div class="card">
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <input type="date" value="2026-04-27" style="padding: 10px; border-radius: 8px; border: 1px solid var(--border);">
+                    <input type="text" placeholder="Cari transaksi..." style="padding: 10px; border-radius: 8px; border: 1px solid var(--border); flex: 1;">
+                </div>
+
+                <div class="transaction-list">
+                    <!-- Tx 1 -->
+                    <div class="transaction-item">
+                        <div class="tx-info">
+                            <div class="tx-icon food"><i class="fa-solid fa-burger"></i></div>
+                            <div>
+                                <div class="tx-title">Pesan Makan Online (GrabFood)</div>
+                                <div class="tx-date">27 Apr 2026 • Kantong Jajan</div>
+                            </div>
+                        </div>
+                        <div class="tx-amount expense">-Rp 85.000</div>
+                    </div>
+
+                    <!-- Tx 2 -->
+                    <div class="transaction-item">
+                        <div class="tx-info">
+                            <div class="tx-icon" style="background-color: #8b5cf6;"><i class="fa-solid fa-bolt"></i></div>
+                            <div>
+                                <div class="tx-title">Beli Token Listrik PLN</div>
+                                <div class="tx-date">25 Apr 2026 • Kebutuhan Pokok</div>
+                            </div>
+                        </div>
+                        <div class="tx-amount expense">-Rp 200.000</div>
+                    </div>
+
+                    <!-- Tx 3 -->
+                    <div class="transaction-item">
+                        <div class="tx-info">
+                            <div class="tx-icon income"><i class="fa-solid fa-money-bill-wave"></i></div>
+                            <div>
+                                <div class="tx-title">Gaji Bulanan PT. Sejahtera</div>
+                                <div class="tx-date">25 Apr 2026 • Dompet Utama</div>
+                            </div>
+                        </div>
+                        <div class="tx-amount income">+Rp 15.000.000</div>
+                    </div>
+                    
+                    <!-- Tx 4 -->
+                    <div class="transaction-item">
+                        <div class="tx-info">
+                            <div class="tx-icon" style="background-color: #ec4899;"><i class="fa-solid fa-film"></i></div>
+                            <div>
+                                <div class="tx-title">Langganan Netflix & Spotify</div>
+                                <div class="tx-date">24 Apr 2026 • Kantong Jajan</div>
+                            </div>
+                        </div>
+                        <div class="tx-amount expense">-Rp 208.000</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: INVESTASI (Konsep Bibit/Bareksa) -->
+        <section id="investasi" class="tab-section">
+            <div class="page-header">
+                <h1 class="page-title">Portofolio Investasi 📈</h1>
+                <p class="page-subtitle">Bangun kekayaan masa depanmu dengan instrumen rendah risiko.</p>
+            </div>
+
+            <div class="grid-cards">
+                <!-- Reksa Dana -->
+                <div class="investment-card">
+                    <div class="inv-header">
+                        <div>
+                            <span class="inv-type">Reksa Dana Pasar Uang</span>
+                            <h3 style="margin-top: 12px; font-size: 20px;">Sucorinvest Money Market</h3>
+                        </div>
+                        <i class="fa-solid fa-chart-line" style="font-size: 24px; color: var(--border);"></i>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 14px;">Nilai Saat Ini</p>
+                    <h2 style="font-size: 28px; font-weight: 700;">Rp 5.250.000</h2>
+                    <div class="inv-profit">
+                        <i class="fa-solid fa-caret-up"></i> +Rp 250.000 (+5.00% /thn)
+                    </div>
+                    <button style="width: 100%; margin-top: 20px; padding: 12px; background-color: #f1f5f9; color: var(--primary-dark); font-weight: 600; border: none; border-radius: 8px; cursor: pointer;">
+                        Top Up Reksa Dana
+                    </button>
+                </div>
+
+                <!-- SBN -->
+                <div class="investment-card">
+                    <div class="inv-header">
+                        <div>
+                            <span class="inv-type" style="background-color: #e0f2fe; color: #0369a1;">SBN (Surat Berharga Negara)</span>
+                            <h3 style="margin-top: 12px; font-size: 20px;">SBR013 (Obligasi Negara)</h3>
+                        </div>
+                        <i class="fa-solid fa-building-columns" style="font-size: 24px; color: var(--border);"></i>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 14px;">Nilai Saat Ini</p>
+                    <h2 style="font-size: 28px; font-weight: 700;">Rp 10.000.000</h2>
+                    <div class="inv-profit">
+                        <i class="fa-solid fa-caret-up"></i> Kupon Aktif (+6.45% /thn)
+                    </div>
+                    <button style="width: 100%; margin-top: 20px; padding: 12px; background-color: #f1f5f9; color: var(--text-muted); font-weight: 600; border: none; border-radius: 8px; cursor: not-allowed;">
+                        Masa Penawaran Ditutup
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================
+         JAVASCRIPT LOGIC
+         (Digabung di sini agar menjadi 1 file utuh)
+         ========================================= -->
+    <script>
+        // Fungsi untuk berpindah tab menu
+        function switchTab(tabId, element) {
+            // 1. Hapus class 'active' dari semua menu item
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+
+            // 2. Tambahkan class 'active' ke menu yang diklik
+            element.classList.add('active');
+
+            // 3. Sembunyikan semua tab content
+            const tabSections = document.querySelectorAll('.tab-section');
+            tabSections.forEach(section => section.classList.remove('active'));
+
+            // 4. Tampilkan tab content yang dipilih
+            const selectedSection = document.getElementById(tabId);
+            if(selectedSection) {
+                selectedSection.classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>
